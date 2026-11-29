@@ -13,8 +13,8 @@ public class BunTest {
     // Метод для генерации тестовых данных (в классе Bun нет валидации на некорректные значения)
     static Stream<Arguments> correctBunParameters() {
         return Stream.of(
-        Arguments.of("Краторная булка",1255),
-        Arguments.of("Флюоресцентная булка",988),
+        Arguments.of("Краторная булка",1255f),
+        Arguments.of("Флюоресцентная булка",988f),
         Arguments.of("Флюоресцентная булка",0.00f),
         Arguments.of("",0.00f),
         Arguments.of(null,0.00f)
@@ -24,7 +24,7 @@ public class BunTest {
     @ParameterizedTest
     @DisplayName("bun возвращает корректные значения")
     @MethodSource("correctBunParameters")
-    void bunShouldReturnsCorrectValues(String expectedName, float expectedPrice) {
+    void bunShouldReturnCorrectValues(String expectedName, float expectedPrice) {
         Bun bun = new Bun(expectedName,expectedPrice);
 
         assertEquals(expectedName, bun.getName(), "Тип булочки не совпадает");
