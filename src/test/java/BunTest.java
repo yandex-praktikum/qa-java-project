@@ -1,34 +1,31 @@
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import praktikum.Bun;
-
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class BunTest {
 
-    // Метод для генерации тестовых данных (в классе Bun нет валидации на некорректные значения)
-    static Stream<Arguments> correctBunParameters() {
-        return Stream.of(
-        Arguments.of("Краторная булка",1255f),
-        Arguments.of("Флюоресцентная булка",988f),
-        Arguments.of("Флюоресцентная булка",0.00f),
-        Arguments.of("",0.00f),
-        Arguments.of(null,0.00f)
-    );
+    private final String DEFAULT_NAME = "black bun";
+    private final float DEFAULT_PRICE = 100.0f;
+
+
+    @ParameterizedTest
+    @DisplayName("getName возвращает переданное в конструктор значение")
+    @NullAndEmptySource
+    @ValueSource(strings = {"black bun", "red bun"})
+    void getNameShouldReturnCorrectValue(String expectedName){
+        Bun bun = new Bun(expectedName, DEFAULT_PRICE);
+        assertEquals(expectedName, bun.getName(), "Название булочки не совпадает");
     }
 
     @ParameterizedTest
-    @DisplayName("bun возвращает корректные значения")
-    @MethodSource("correctBunParameters")
-    void bunShouldReturnCorrectValues(String expectedName, float expectedPrice) {
-        Bun bun = new Bun(expectedName,expectedPrice);
-
-        assertEquals(expectedName, bun.getName(), "Тип булочки не совпадает");
+    @DisplayName("getPrice возвращает переданное в конструктор значение")
+    @ValueSource(floats = {1255f, 988f, 0f})
+    void getPriceShouldReturnCorrectValue(float expectedPrice){
+        Bun bun = new Bun(DEFAULT_NAME, expectedPrice);
         assertEquals(expectedPrice, bun.getPrice(), "Цена булочки не совпадает");
     }
-
 }

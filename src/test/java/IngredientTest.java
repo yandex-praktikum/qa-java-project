@@ -1,38 +1,44 @@
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import praktikum.Ingredient;
 import praktikum.IngredientType;
-
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class IngredientTest {
 
-    // Метод для генерации тестовых данных
-    static Stream<Arguments> ingredients() {
-        return Stream.of(
-                Arguments.of(IngredientType.SAUCE, "hot sauce", 100f),
-                Arguments.of(IngredientType.SAUCE, "sour cream", 200f),
-                Arguments.of(IngredientType.FILLING, "cutlet", 100f),
-                Arguments.of(IngredientType.FILLING, "dinosaur", 200f),
-                Arguments.of(IngredientType.SAUCE, "", 88f),
-                Arguments.of(IngredientType.SAUCE, null, 90f),
-                Arguments.of(IngredientType.FILLING, "sausage", -300f),
-                Arguments.of(IngredientType.FILLING, "cutlet", 0.00f)
-        );
+    private static final IngredientType DEFAULT_TYPE = IngredientType.SAUCE;
+    private static final String DEFAULT_NAME = "hot sauce";
+    private static final float DEFAULT_PRICE = 100f;
+
+    @ParameterizedTest
+    @DisplayName("getType возвращает переданное в конструктор значение")
+    @EnumSource(IngredientType.class)
+    void getTypeShouldReturnIngredientType(IngredientType expectedType){
+        Ingredient ingredient = new Ingredient(expectedType, DEFAULT_NAME, DEFAULT_PRICE);
+        assertEquals(expectedType, ingredient.getType(), "Тип ингредиентов не совпадает");
     }
 
     @ParameterizedTest
-    @DisplayName("Ingredient возвращает корректные значения")
-    @MethodSource("ingredients")
-    void shouldReturnCorrectValuesWhenIngredientIsCreated(IngredientType expectedIngredientType, String expectedName, float expectedPrice) {
-        Ingredient ingredient = new Ingredient(expectedIngredientType, expectedName, expectedPrice);
+    @DisplayName("getName возвращает переданное в конструктор значение")
+    @NullAndEmptySource
+    @ValueSource(strings = {"cutlet", "dinosaur"})
+    void getNameShouldReturnIngredientName(String expectedName){
+        Ingredient ingredient = new Ingredient(DEFAULT_TYPE, expectedName, DEFAULT_PRICE);
+        assertEquals(expectedName, ingredient.getName(),"Название ингредиента не совпадает");
+    }
 
-        assertEquals(expectedIngredientType, ingredient.getType(), "Тип ингредиентов не совпадает");
-        assertEquals(expectedName, ingredient.getName(), "Название ингредиента не совпадает");
+
+    @ParameterizedTest
+    @DisplayName("getPrice возвращает переданное в конструктор значение")
+    @ValueSource(floats = {1255f, 988f, 0f})
+    void getPriceShouldReturnIngredientPrice(float expectedPrice){
+        Ingredient ingredient = new Ingredient(DEFAULT_TYPE, DEFAULT_NAME, expectedPrice);
         assertEquals(expectedPrice, ingredient.getPrice(), "Цена не совпадает");
     }
+
+
 }
