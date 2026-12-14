@@ -10,6 +10,10 @@ import static org.junit.Assert.assertEquals;
 
 public class BurgerTest {
 
+    // Оставляем только цены — это настоящие «магические числа»
+    private static final float SPECIAL_BUN_PRICE = 150f;
+    private static final float MAGIC_CHEESE_PRICE = 75f;
+
     @Test
     public void burgerShouldStoreBunAfterSettingIt() {
         Bun mockBun = Mockito.mock(Bun.class);
@@ -63,17 +67,18 @@ public class BurgerTest {
         assertEquals(secondIngredient, burger.ingredients.get(0));
         assertEquals(firstIngredient, burger.ingredients.get(1));
     }
+
     @Test
-    public void getReceiptShouldFormatOutputCorrectly() {
+    public void getReceiptShouldContainTopBunLine() {
         Bun mockBun = Mockito.mock(Bun.class);
         Ingredient mockIngredient = Mockito.mock(Ingredient.class);
 
         Mockito.when(mockBun.getName()).thenReturn("Special Bun");
-        Mockito.when(mockBun.getPrice()).thenReturn(150f);
+        Mockito.when(mockBun.getPrice()).thenReturn(SPECIAL_BUN_PRICE);
 
-        Mockito.when(mockIngredient.getName()).thenReturn("Magic Cheese");
+        Mockito.when(mockIngredient.getName()).thenReturn("Dummy Ingredient");
+        Mockito.when(mockIngredient.getPrice()).thenReturn(0f);
         Mockito.when(mockIngredient.getType()).thenReturn(IngredientType.FILLING);
-        Mockito.when(mockIngredient.getPrice()).thenReturn(75f);
 
         Burger burger = new Burger();
         burger.setBuns(mockBun);
@@ -81,10 +86,69 @@ public class BurgerTest {
 
         String receipt = burger.getReceipt();
 
-        Assertions.assertThat(receipt)
-                .contains("(==== Special Bun ====)")   // <-- исправлено: ровно 4 знака =
-                .contains("= filling Magic Cheese =")
-                .contains("(==== Special Bun ====)")   // <-- исправлено: ровно 4 знака =
-                .contains("Price: 375");                // <-- проверяем только целую часть
+        Assertions.assertThat(receipt).contains("(==== Special Bun ====)");
+    }
+
+    @Test
+    public void getReceiptShouldContainIngredientLine() {
+        Bun mockBun = Mockito.mock(Bun.class);
+        Ingredient mockIngredient = Mockito.mock(Ingredient.class);
+
+        Mockito.when(mockBun.getName()).thenReturn("Special Bun");
+        Mockito.when(mockBun.getPrice()).thenReturn(SPECIAL_BUN_PRICE);
+
+        Mockito.when(mockIngredient.getName()).thenReturn("Magic Cheese");
+        Mockito.when(mockIngredient.getType()).thenReturn(IngredientType.FILLING);
+        Mockito.when(mockIngredient.getPrice()).thenReturn(MAGIC_CHEESE_PRICE);
+
+        Burger burger = new Burger();
+        burger.setBuns(mockBun);
+        burger.addIngredient(mockIngredient);
+
+        String receipt = burger.getReceipt();
+
+        Assertions.assertThat(receipt).contains("= filling Magic Cheese =");
+    }
+
+    @Test
+    public void getReceiptShouldContainBottomBunLine() {
+        Bun mockBun = Mockito.mock(Bun.class);
+        Ingredient mockIngredient = Mockito.mock(Ingredient.class);
+
+        Mockito.when(mockBun.getName()).thenReturn("Special Bun");
+        Mockito.when(mockBun.getPrice()).thenReturn(SPECIAL_BUN_PRICE);
+
+        Mockito.when(mockIngredient.getName()).thenReturn("Dummy Ingredient");
+        Mockito.when(mockIngredient.getPrice()).thenReturn(0f);
+        Mockito.when(mockIngredient.getType()).thenReturn(IngredientType.FILLING);
+
+        Burger burger = new Burger();
+        burger.setBuns(mockBun);
+        burger.addIngredient(mockIngredient);
+
+        String receipt = burger.getReceipt();
+
+        Assertions.assertThat(receipt).contains("(==== Special Bun ====)");
+    }
+
+    @Test
+    public void getReceiptShouldShowCorrectTotalPrice() {
+        Bun mockBun = Mockito.mock(Bun.class);
+        Ingredient mockIngredient = Mockito.mock(Ingredient.class);
+
+        Mockito.when(mockBun.getName()).thenReturn("Special Bun");
+        Mockito.when(mockBun.getPrice()).thenReturn(SPECIAL_BUN_PRICE);
+
+        Mockito.when(mockIngredient.getName()).thenReturn("Magic Cheese");
+        Mockito.when(mockIngredient.getType()).thenReturn(IngredientType.FILLING);
+        Mockito.when(mockIngredient.getPrice()).thenReturn(MAGIC_CHEESE_PRICE);
+
+        Burger burger = new Burger();
+        burger.setBuns(mockBun);
+        burger.addIngredient(mockIngredient);
+
+        String receipt = burger.getReceipt();
+
+        Assertions.assertThat(receipt).contains("Price: 375");
     }
 }
