@@ -1,62 +1,48 @@
-import org.junit.Assert;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-import org.mockito.Mock;
 import praktikum.Database;
 import praktikum.Ingredient;
 import praktikum.IngredientType;
 
+import static org.junit.Assert.assertEquals;
+
+@RunWith(Parameterized.class)
 public class IngredientTest {
-    @Mock
-    Ingredient ingredient;
-    String name = "hot sauce";
-    float price = 100;
-    Database database;
+    @Parameterized.Parameters(name = "{1}")
+    public static Object[][] ingredients() {
+        var items = new Database().availableIngredients();
+        return new Object[][] {
+            {items.get(0), "hot sauce", 100f, IngredientType.SAUCE},
+            {items.get(3), "cutlet", 100f, IngredientType.FILLING},
+            {items.get(5), "sausage", 300f, IngredientType.FILLING}
+        };
+    }
 
-    @Before
-    public void setUp() {
-        database = new Database();
-        ingredient = database.availableIngredients().get(0);
+    private final Ingredient item;
+    private final String name;
+    private final float price;
+    private final IngredientType type;
+
+    public IngredientTest(Ingredient item, String name, float price, IngredientType type) {
+        this.item = item;
+        this.name = name;
+        this.price = price;
+        this.type = type;
     }
 
     @Test
-    public void testGetPrice() {
-        Assert.assertEquals(ingredient.getPrice(), price, 0.0f);
+    public void returnsName() {
+        assertEquals(name, item.getName());
     }
 
     @Test
-    public void testTestGetName() {
-        Assert.assertEquals(ingredient.getName(), name);
+    public void returnsPrice() {
+        assertEquals(price, item.getPrice(), 0f);
     }
 
-    @RunWith(Parameterized.class)
-    public static class TestGetType {
-        @Mock
-
-        IngredientType type;
-        Database database = new Database();
-        Ingredient ingredient = database.availableIngredients().get(0);
-
-        @Parameterized.Parameters
-        public static Object[] ingredient() {
-            Database database = new Database();
-            return new Object[]{
-                    database.availableIngredients().get(0).type,
-                    database.availableIngredients().get(1).type,
-                    database.availableIngredients().get(2).type,
-            };
-        }
-
-        public TestGetType(IngredientType type) {
-            this.type = type;
-        }
-
-        @Test
-        public void testGetType() {
-            Assert.assertEquals(ingredient.getType(), type);
-        }
-
+    @Test
+    public void returnsType() {
+        assertEquals(type, item.getType());
     }
 }

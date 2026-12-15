@@ -1,67 +1,56 @@
-import org.junit.Assert;
-import org.junit.Before;
 import org.junit.Test;
-import org.mockito.Mock;
-import praktikum.*;
+import praktikum.Burger;
+import praktikum.Database;
+import praktikum.Ingredient;
 
-import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
+
 public class BurgerTest {
-    @Mock
-    Burger burger;
-    List<Ingredient> ingredients;
-    Ingredient ingredient1;
-    Ingredient ingredient2;
-    Bun bun;
-    Database database;
+    private final Database database = new Database();
+    private final Burger burger = new Burger();
+    private final Ingredient sauce = database.availableIngredients().get(0);
+    private final Ingredient filling = database.availableIngredients().get(4);
 
-
-    @Before
-    public void setUp() {
-        database = new Database();
-        burger = new Burger();
-        ingredients = new ArrayList<>();
-        ingredient1 = new Ingredient(database.availableIngredients().get(0).type,
-                database.availableIngredients().get(0).name, database.availableIngredients().get(0).price);
-        ingredient2 = new Ingredient(database.availableIngredients().get(1).type,
-                database.availableIngredients().get(1).name, database.availableIngredients().get(1).price);
-        bun = database.availableBuns().get(0);
+    @Test
+    public void addsIngredient() {
+        burger.addIngredient(sauce);
+        assertEquals(List.of(sauce), burger.ingredients);
     }
 
     @Test
-    public void testAddIngredient() {
-        ingredients.add(ingredient1);
-        burger.addIngredient(ingredient1);
-        Assert.assertEquals(ingredient1, ingredients.get(0));
+    public void removesSelectedIngredient() {
+        burger.addIngredient(sauce);
+        burger.addIngredient(filling);
+        burger.removeIngredient(1);
+        assertEquals(List.of(sauce), burger.ingredients);
     }
 
     @Test
-    public void testRemoveIngredient() {
-        ingredients.add(ingredient1);
-        burger.addIngredient(ingredient1);
-        burger.removeIngredient(0);
-        Assert.assertEquals(0, burger.ingredients.size());
-    }
-
-    @Test
-    public void testMoveIngredient() {
-        ingredients.add(ingredient1);
-        ingredients.add(ingredient2);
-        burger.addIngredient(ingredient1);
-        burger.addIngredient(ingredient2);
+    public void movesIngredientAndPreservesBothItems() {
+        burger.addIngredient(sauce);
+        burger.addIngredient(filling);
         burger.moveIngredient(1, 0);
-        Assert.assertEquals(ingredient2, burger.ingredients.get(0));
+        assertEquals(List.of(filling, sauce), burger.ingredients);
     }
 
     @Test
-    public void testGetPrice() {
-        float actual = (bun.getPrice() * 2) + ingredient1.getPrice() + ingredient2.getPrice();
-        ingredients.add(ingredient1);
-        ingredients.add(ingredient2);
-        burger.addIngredient(ingredient1);
-        burger.addIngredient(ingredient2);
-        burger.setBuns(bun);
-        Assert.assertEquals(burger.getPrice(), actual, 0.0f);
+    public void chargesForTwoBunsAndEachIngredient() {
+        burger.setBuns(database.availableBuns().get(0));
+        burger.addIngredient(sauce);
+        burger.addIngredient(filling);
+        assertEquals(500f, burger.getPrice(), 0f);
+    }
+
+    @Test
+    public void receiptListsIngredientsInOrderAndTotal() {
+        burger.setBuns(database.availableBuns().get(0));
+        burger.addIngredient(sauce);
+        burger.addIngredient(filling);
+        String expected = String.format("(==== black bun ====)%n"
+                + "= sauce hot sauce =%n= filling dinosaur =%n"
+                + "(==== black bun ====)%n%nPrice: %f%n", 500f);
+        assertEquals(expected, burger.getReceipt());
     }
 }
