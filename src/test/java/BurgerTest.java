@@ -33,15 +33,20 @@ public class BurgerTest {
     public void addIngredientAddsIngredient() {
         Burger burger = new Burger();
         burger.addIngredient(ingredient);
-        assertEquals(1, burger.ingredients.size());
         assertEquals(ingredient, burger.ingredients.get(0));
+    }
+
+    @Test
+    public void addIngredientIncreasesListSize() {
+        Burger burger = new Burger();
+        burger.addIngredient(ingredient);
+        assertEquals(1, burger.ingredients.size());
     }
 
     @Test
     public void removesIngredientRemovesIngredient() {
         Burger burger = new Burger();
         burger.addIngredient(ingredient);
-        assertEquals(1, burger.ingredients.size());
         burger.removeIngredient(0);
         assertEquals(0, burger.ingredients.size());
     }
@@ -52,8 +57,16 @@ public class BurgerTest {
         burger.addIngredient(ingredient);
         burger.addIngredient(newIngredient);
         burger.moveIngredient(0, 1);
-        assertEquals(newIngredient, burger.ingredients.get(0));
         assertEquals(ingredient, burger.ingredients.get(1));
+    }
+
+    @Test
+    public void moveNewIngredientMovesNewIngredient() {
+        Burger burger = new Burger();
+        burger.addIngredient(ingredient);
+        burger.addIngredient(newIngredient);
+        burger.moveIngredient(1, 0);
+        assertEquals(newIngredient, burger.ingredients.get(0));
     }
 
     @Test
