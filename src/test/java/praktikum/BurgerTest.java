@@ -2,18 +2,33 @@ package praktikum;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class BurgerTest {
 
     @Mock
     Bun bun;
+
+    // Источник данных для параметризованного теста
+    static Stream<Arguments> burgerPriceData() {
+        return Stream.of(
+                Arguments.of(100f, 50f, 250f),
+                Arguments.of(150f, 80f, 380f),
+                Arguments.of(200f, 100f, 500f)
+        );
+    }
 
     @Test
     public void shouldSetBuns() {
@@ -69,29 +84,28 @@ public class BurgerTest {
     }
 
     // Проверка расчёта общей стоимости бургера
-    @Test
-    public void shouldCalculateBurgerPrice() {
+    @ParameterizedTest
+    @MethodSource("burgerPriceData")
+    public void shouldCalculateBurgerPrice(float bunPrice, float ingredientPrice, float expectedPrice) {
         Burger burger = new Burger();
+        Bun bun = new Bun("Краторная булка N-200i", bunPrice);
+        Ingredient ingredient = new Ingredient(IngredientType.SAUCE, "Соус с шипами", ingredientPrice);
 
-        Mockito.when(bun.getPrice()).thenReturn(100f);
         burger.setBuns(bun);
-
-        Ingredient firstIngredient = new Ingredient(IngredientType.SAUCE, "Соус с шипами", 50);
-        Ingredient secondIngredient = new Ingredient(IngredientType.FILLING, "Мясо бессмертных моллюсков", 100);
-
-        burger.addIngredient(firstIngredient);
-        burger.addIngredient(secondIngredient);
+        burger.addIngredient(ingredient);
 
         float actual = burger.getPrice();
-        float expected = 350;
 
-        assertEquals(expected, actual);
+        assertEquals(expectedPrice, actual);
     }
 
     @Test
     public void shouldReturnBurgerReceipt() {
         Burger burger = new Burger();
-        Bun bun = new Bun("Краторная булка N-200i", 100);
+
+        when(bun.getName()).thenReturn("Краторная булка N-200i");
+        when(bun.getPrice()).thenReturn(100f);
+
         Ingredient firstIngredient = new Ingredient(IngredientType.SAUCE, "Соус с шипами", 50);
         Ingredient secondIngredient = new Ingredient(IngredientType.FILLING, "Мясо бессмертных моллюсков", 100);
 
